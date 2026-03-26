@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Create Stickers — StickerNinja</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{background:#080810;color:#fff;font-family:'Space Grotesk',sans-serif;overflow-x:hidden;min-height:100vh}
+:root{
+  --pu:#7c3aed;--pu2:#a78bfa;--pu3:rgba(124,58,237,.15);
+  --pi:#ec4899;--pi2:#f9a8d4;--pi3:rgba(236,72,153,.12);
+  --ye:#facc15;--ye3:rgba(250,204,21,.1);
+  --gr:#10b981;--gr3:rgba(16,185,129,.1);
+  --bg:#080810;--bg2:#0d0d1a;--bg3:#13131f;
+  --bd:rgba(255,255,255,.07);--bd2:rgba(255,255,255,.13);--bd3:rgba(255,255,255,.22);
+  --t1:#fff;--t2:rgba(255,255,255,.55);--t3:rgba(255,255,255,.3);--t4:rgba(255,255,255,.12);
+  --grd:linear-gradient(135deg,var(--pu),var(--pi));
+  --nav:68px;--max:1200px;--ease:cubic-bezier(.16,1,.3,1);
+}
+a{color:inherit;text-decoration:none}
+button{font-family:'Space Grotesk',sans-serif;cursor:pointer;border:none;outline:none}
+img{max-width:100%;display:block}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:rgba(124,58,237,.4);border-radius:3px}
+::selection{background:rgba(124,58,237,.3);color:var(--pu2)}
+
+/* ── LAYOUT ── */
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 32px}
+@media(max-width:480px){.wrap{padding:0 18px}}
+
+/* ── NAV ── */
+.nav{position:fixed;top:0;left:0;right:0;z-index:200;height:var(--nav);display:flex;align-items:center;transition:background .3s,border-color .3s,backdrop-filter .3s;border-bottom:1px solid transparent}
+.nav.on{background:rgba(8,8,16,.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom-color:var(--bd)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:8px;font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:900;letter-spacing:-.02em;flex-shrink:0}
+.logo-txt{background:var(--grd);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.navlinks{display:flex;align-items:center;gap:2px}
+.nl{padding:7px 16px;font-size:.85rem;font-weight:600;color:var(--t3);border-radius:99px;transition:color .2s,background .2s}
+.nl:hover{color:var(--t1);background:rgba(255,255,255,.05)}
+.nl.cur{color:var(--t1)}
+.nav-r{display:flex;align-items:center;gap:10px}
+.nav-cta{padding:10px 22px;background:var(--grd);border-radius:99px;font-size:.85rem;font-weight:700;color:#fff;transition:transform .2s var(--ease),opacity .2s,box-shadow .2s}
+.nav-cta:hover{transform:translateY(-1px);opacity:.9;box-shadow:0 8px 24px rgba(124,58,237,.35)}
+.hbg{display:none;flex-direction:column;justify-content:center;gap:5px;width:38px;height:38px;padding:8px;background:rgba(255,255,255,.05);border:1px solid var(--bd);border-radius:10px}
+.hbg span{display:block;height:1.5px;background:var(--t2);border-radius:2px;transition:transform .25s var(--ease),opacity .2s;transform-origin:center}
+.hbg.op span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.hbg.op span:nth-child(2){opacity:0;transform:scaleX(0)}
+.hbg.op span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.mm{position:fixed;top:var(--nav);left:0;right:0;z-index:199;background:rgba(8,8,16,.97);backdrop-filter:blur(24px);border-bottom:1px solid var(--bd);padding:16px;display:flex;flex-direction:column;gap:4px;transform:translateY(-110%);opacity:0;transition:transform .35s var(--ease),opacity .25s;pointer-events:none}
+.mm.op{transform:translateY(0);opacity:1;pointer-events:all}
+.ml{padding:14px 16px;font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:700;color:var(--t3);border-radius:12px;transition:color .2s,background .2s}
+.ml:hover,.ml.cur{color:#fff;background:rgba(255,255,255,.05)}
+.mm-cta{margin-top:8px;padding:16px;background:var(--grd);color:#fff;font-family:'Unbounded',sans-serif;font-size:.95rem;font-weight:900;border-radius:16px;text-align:center;display:block}
+
+/* ── TICKER ── */
+.ticker{border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:12px 0;overflow:hidden;white-space:nowrap}
+.ticker-inner{display:inline-flex;gap:48px;animation:tick 20s linear infinite}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ti{display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:600;color:var(--t3);letter-spacing:.06em;text-transform:uppercase}
+.ti-dot{width:4px;height:4px;border-radius:50%;background:rgba(124,58,237,.5);flex-shrink:0}
+
+/* ── BUTTONS ── */
+.btn-main{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;background:var(--grd);border-radius:14px;font-size:.9rem;font-weight:700;color:#fff;border:none;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s,opacity .2s}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(124,58,237,.4);opacity:.92}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;background:rgba(255,255,255,.06);border:1px solid var(--bd2);border-radius:14px;font-size:.9rem;font-weight:600;color:rgba(255,255,255,.8);cursor:pointer;transition:border-color .2s,background .2s,transform .2s var(--ease)}
+.btn-ghost:hover{border-color:var(--bd3);background:rgba(255,255,255,.1);transform:translateY(-1px)}
+.btn-sm{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;background:rgba(255,255,255,.05);border:1px solid var(--bd);border-radius:10px;font-size:.825rem;font-weight:600;color:var(--t2);cursor:pointer;transition:all .2s}
+.btn-sm:hover{background:var(--pu3);border-color:rgba(124,58,237,.3);color:var(--pu2)}
+.btn-acc{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;background:rgba(255,255,255,.06);border:1px solid var(--bd2);border-radius:14px;font-size:.9rem;font-weight:600;color:rgba(255,255,255,.8);cursor:pointer;transition:all .2s;width:100%;justify-content:center}
+.btn-acc:hover{border-color:var(--bd3);background:rgba(255,255,255,.1)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.ba{background:var(--pu3);color:var(--pu2);border:1px solid rgba(124,58,237,.25)}
+.bg{background:rgba(16,185,129,.12);color:#6ee7b7;border:1px solid rgba(16,185,129,.2)}
+.by{background:rgba(250,204,21,.1);color:#fde68a;border:1px solid rgba(250,204,21,.2)}
+.bp2{background:rgba(236,72,153,.12);color:var(--pi2);border:1px solid rgba(236,72,153,.2)}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:24px;overflow:hidden;transition:border-color .25s,transform .25s var(--ease),box-shadow .25s;display:block}
+.card:hover{border-color:rgba(124,58,237,.35);transform:translateY(-5px);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+
+/* ── SECTION ── */
+.sec{padding:72px 0}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:32px}
+.st{font-family:'Unbounded',sans-serif;font-size:1.1rem;font-weight:900;letter-spacing:-.02em}
+.sa{font-size:.85rem;font-weight:700;color:var(--pu2);transition:opacity .2s;cursor:pointer}
+.sa:hover{opacity:.7}
+
+/* ── FOOTER ── */
+.foot{border-top:1px solid var(--bd);margin-top:80px;padding:64px 0 0}
+.fi{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:48px;padding-bottom:64px}
+.flogo{font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:900;display:inline-flex;align-items:center;gap:8px;margin-bottom:16px}
+.flogo-t{background:var(--grd);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ftag{font-size:.875rem;color:var(--t3);line-height:1.7;max-width:260px;margin-bottom:24px}
+.fsoc{display:flex;gap:8px}
+.fsl{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid var(--bd);border-radius:10px;font-size:.75rem;font-weight:700;color:var(--t3);background:var(--bg3);transition:all .2s}
+.fsl:hover{color:var(--pu2);border-color:rgba(124,58,237,.3);background:var(--pu3)}
+.fct{font-family:'Unbounded',sans-serif;font-size:.65rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);margin-bottom:16px}
+.fll{list-style:none;display:flex;flex-direction:column;gap:10px}
+.fll a{font-size:.875rem;color:var(--t3);transition:color .2s}
+.fll a:hover{color:#fff}
+.fb2{border-top:1px solid var(--bd);padding:24px 0;display:flex;align-items:center;justify-content:space-between}
+.fcp{font-size:.8rem;color:var(--t4)}
+
+/* ── FORMS ── */
+.finp{background:rgba(255,255,255,.05);border:1px solid var(--bd);border-radius:12px;padding:13px 16px;color:#fff;font-family:'Space Grotesk',sans-serif;font-size:.9375rem;outline:none;width:100%;transition:border-color .2s,background .2s}
+.finp:focus{border-color:rgba(124,58,237,.6);background:rgba(124,58,237,.06);box-shadow:0 0 0 3px rgba(124,58,237,.12)}
+.finp::placeholder{color:var(--t4)}
+.finp option{background:#13131f;color:#fff}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.pe{animation:fadeUp .5s var(--ease) both}
+@keyframes float{from{transform:translateY(0) rotate(var(--r,-4deg))}to{transform:translateY(-16px) rotate(var(--r2,4deg))}}
+@keyframes spin-slow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes pulse-ring{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.6;transform:scale(1.05)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){.fi{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:768px){.navlinks,.nav-cta{display:none}.hbg{display:flex}.fi{grid-template-columns:1fr 1fr;gap:32px}.fb2{flex-direction:column;gap:8px;text-align:center}}
+@media(max-width:480px){.fi{grid-template-columns:1fr 1fr}}
+.page-hero{padding:72px 0 48px;text-align:center;position:relative;overflow:hidden}
+.page-hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:500px;height:350px;background:radial-gradient(ellipse,rgba(16,185,129,.14),transparent 70%);pointer-events:none}
+.ph-t{font-family:'Unbounded',sans-serif;font-size:2.4rem;font-weight:900;letter-spacing:-.04em;margin-bottom:12px;position:relative;z-index:1}
+.ph-s{color:var(--t2);font-size:1rem;position:relative;z-index:1}
+.cl{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start}
+.cm{display:flex;flex-direction:column;gap:20px}
+.uz{background:var(--bg2);border:2px dashed var(--bd2);border-radius:24px;padding:60px 40px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;transition:border-color .2s,background .2s;cursor:pointer;position:relative;overflow:hidden}
+.uz::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(124,58,237,.08),transparent 60%);pointer-events:none}
+.uz:hover,.uz.drag{border-color:rgba(124,58,237,.5);background:rgba(124,58,237,.06)}
+.uz-icon{font-size:3rem;line-height:1;position:relative;z-index:1}
+.uz-t{font-family:'Unbounded',sans-serif;font-size:1.1rem;font-weight:900;position:relative;z-index:1}
+.uz-s{color:var(--t2);font-size:.875rem;position:relative;z-index:1}
+.uz-btn{display:inline-flex;align-items:center;padding:11px 26px;background:var(--grd);color:#fff;font-family:'Unbounded',sans-serif;font-size:.825rem;font-weight:900;border-radius:12px;cursor:pointer;transition:opacity .2s,transform .2s var(--ease);position:relative;z-index:1;border:none}
+.uz-btn:hover{opacity:.88;transform:translateY(-1px)}
+.uz-hint{font-size:.775rem;color:var(--t4);position:relative;z-index:1}
+.pva{background:var(--bg2);border:1px solid var(--bd);border-radius:24px;padding:28px;display:none}
+.pvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px;margin-top:16px}
+.pvt{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;border:1px solid var(--bd)}
+.pvt img{width:100%;height:100%;object-fit:cover}
+.pvr{position:absolute;top:5px;right:5px;width:22px;height:22px;background:rgba(0,0,0,.75);color:#fff;border-radius:50%;font-size:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;backdrop-filter:blur(4px)}
+.fcard{background:var(--bg2);border:1px solid var(--bd);border-radius:24px;padding:32px}
+.fct{font-family:'Unbounded',sans-serif;font-size:.95rem;font-weight:900;margin-bottom:24px;letter-spacing:-.01em}
+.fl{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.flb{font-size:.8rem;font-weight:700;color:var(--t3);font-family:'Unbounded',sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.pub{width:100%;padding:15px;background:var(--grd);color:#fff;font-family:'Unbounded',sans-serif;font-size:.9rem;font-weight:900;border-radius:14px;cursor:pointer;transition:opacity .2s,transform .2s var(--ease),box-shadow .2s;border:none}
+.pub:hover{opacity:.88;transform:translateY(-1px);box-shadow:0 12px 32px rgba(124,58,237,.35)}
+.pub:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.sidebar{display:flex;flex-direction:column;gap:16px}
+.sk{background:var(--bg2);border:1px solid var(--bd);border-radius:24px;padding:28px}
+.skt{font-family:'Unbounded',sans-serif;font-size:.65rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--t4);margin-bottom:24px}
+.step{display:flex;gap:16px;margin-bottom:20px}
+.step:last-child{margin-bottom:0}
+.sn{font-family:'Unbounded',sans-serif;font-size:1.4rem;font-weight:900;background:var(--grd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;flex-shrink:0;min-width:32px}
+.stit{font-family:'Unbounded',sans-serif;font-size:.85rem;font-weight:900;margin-bottom:4px}
+.sdsc{font-size:.8rem;color:var(--t3);line-height:1.6}
+.gc{background:rgba(236,72,153,.07);border:1px solid rgba(236,72,153,.18);border-radius:24px;padding:24px}
+.gt{font-family:'Unbounded',sans-serif;font-size:.85rem;font-weight:900;margin-bottom:16px}
+.gl{list-style:none;display:flex;flex-direction:column;gap:10px}
+.gl li{font-size:.825rem;color:var(--t2);padding-left:18px;position:relative;line-height:1.5}
+.gl li::before{content:'—';position:absolute;left:0;color:var(--pi)}
+@media(max-width:1024px){.cl{grid-template-columns:1fr}.sidebar{flex-direction:row}}
+@media(max-width:640px){.sidebar{flex-direction:column}.ph-t{font-size:1.8rem}}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a href="index.html" class="logo">⚔️ <span class="logo-txt">StickerNinja</span></a>
+    <div class="navlinks">
+      <a href="index.html"   class="nl">Home</a>
+      <a href="browse.html"  class="nl">Browse</a>
+      <a href="packs.html"   class="nl">Packs</a>
+      <a href="create.html"  class="nl">Create</a>
+      <a href="account.html" class="nl">Account</a>
+    </div>
+    <div class="nav-r">
+      <a href="account.html" class="nav-cta">Get Started →</a>
+      <button class="hbg" id="hbg" aria-label="menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+<div class="mm" id="mm">
+  <a href="index.html"   class="ml">Home</a>
+  <a href="browse.html"  class="ml">Browse</a>
+  <a href="packs.html"   class="ml">Packs</a>
+  <a href="create.html"  class="ml">Create</a>
+  <a href="account.html" class="ml">Account</a>
+  <a href="account.html" class="mm-cta">Get Started →</a>
+</div>
+<main style="padding-top:var(--nav)">
+  <section class="page-hero pe">
+    <div class="wrap">
+      <h1 class="ph-t">Create & Upload</h1>
+      <p class="ph-s">Turn your art into shareable WhatsApp sticker packs</p>
+    </div>
+  </section>
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      <div class="cl">
+        <div class="cm">
+          <div class="uz" id="uz">
+            <div class="uz-icon">⬆️</div>
+            <h3 class="uz-t">Drop your stickers here</h3>
+            <p class="uz-s">PNG, WebP, GIF — square format recommended</p>
+            <label class="uz-btn">Browse files<input type="file" multiple accept="image/*" style="display:none" id="fi"/></label>
+            <p class="uz-hint">Max 512KB per image · Up to 30 stickers per pack</p>
+          </div>
+          <div class="pva" id="pva">
+            <h3 class="fct">Uploaded stickers</h3>
+            <div class="pvg" id="pvg"></div>
+          </div>
+          <div class="fcard">
+            <h3 class="fct">Pack details</h3>
+            <div class="fl"><label class="flb">Pack name</label><input type="text" placeholder="e.g. Daily Moods" class="finp" id="pn"/></div>
+            <div class="fl">
+              <label class="flb">Category</label>
+              <select class="finp" id="pc">
+                <option value="">Select a category</option>
+                <option>Funny</option><option>Reactions</option><option>Romantic</option>
+                <option>Anime</option><option>Sports</option><option>Regional</option><option>Memes</option>
+              </select>
+            </div>
+            <div class="fl"><label class="flb">Description</label><textarea placeholder="Describe your pack..." class="finp" style="resize:vertical;min-height:100px" id="pd"></textarea></div>
+            <button class="pub" id="pub" onclick="handlePub()">Publish Pack →</button>
+            <div id="pm" style="display:none;margin-top:16px;text-align:center;color:#6ee7b7;font-family:'Unbounded',sans-serif;font-weight:700;font-size:.9rem">✓ Submitted for review!</div>
+          </div>
+        </div>
+        <div class="sidebar">
+          <div class="sk">
+            <h4 class="skt">How it works</h4>
+            <div class="step"><span class="sn">01</span><div><p class="stit">Upload images</p><p class="sdsc">PNG or WebP, square format, under 512KB each</p></div></div>
+            <div class="step"><span class="sn">02</span><div><p class="stit">Edit & tag</p><p class="sdsc">Crop, remove background, add categories</p></div></div>
+            <div class="step"><span class="sn">03</span><div><p class="stit">Publish</p><p class="sdsc">Share with the StickerNinja community</p></div></div>
+          </div>
+          <div class="gc">
+            <h4 class="gt">⚠️ Guidelines</h4>
+            <ul class="gl">
+              <li>No copyrighted characters without permission</li>
+              <li>No offensive, hateful, or adult content</li>
+              <li>Minimum 3 stickers per pack</li>
+              <li>Original creations only</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="fi">
+      <div>
+        <a href="index.html" class="flogo">⚔️ <span class="flogo-t">StickerNinja</span></a>
+        <p class="ftag">Express everything. The ultimate sticker platform for WhatsApp and beyond.</p>
+        <div class="fsoc">
+          <a href="#" class="fsl">X</a>
+          <a href="#" class="fsl">IG</a>
+          <a href="#" class="fsl">TT</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="fct">Discover</h4>
+        <ul class="fll">
+          <li><a href="browse.html">Browse All</a></li>
+          <li><a href="browse.html">Trending</a></li>
+          <li><a href="packs.html">Packs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="fct">Create</h4>
+        <ul class="fll">
+          <li><a href="create.html">Upload</a></li>
+          <li><a href="create.html">AI Tools</a></li>
+          <li><a href="create.html">Editor</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="fct">Company</h4>
+        <ul class="fll">
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="fct">Legal</h4>
+        <ul class="fll">
+          <li><a href="#">Privacy</a></li>
+          <li><a href="#">Terms</a></li>
+          <li><a href="#">DMCA</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="fb2">
+      <p class="fcp">© 2025 StickerNinja. All rights reserved.</p>
+      <p class="fcp">Made with ⚡ for expressers everywhere</p>
+    </div>
+  </div>
+</footer>
+<script>
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('on',scrollY>20));
+const hbg=document.getElementById('hbg'),mm=document.getElementById('mm');
+hbg.addEventListener('click',()=>{hbg.classList.toggle('op');mm.classList.toggle('op')});
+mm.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{hbg.classList.remove('op');mm.classList.remove('op')}));
+const cur=location.pathname.split('/').pop()||'index.html';
+document.querySelectorAll('.nl,.ml').forEach(l=>{if(l.getAttribute('href')===cur)l.classList.add('cur')});
+const uz=document.getElementById('uz'),fi=document.getElementById('fi'),pva=document.getElementById('pva'),pvg=document.getElementById('pvg');
+uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('drag')});
+uz.addEventListener('dragleave',()=>uz.classList.remove('drag'));
+uz.addEventListener('drop',e=>{e.preventDefault();uz.classList.remove('drag');handleFiles(e.dataTransfer.files)});
+fi.addEventListener('change',()=>handleFiles(fi.files));
+function handleFiles(files){
+  if(!files.length)return;
+  pva.style.display='block';
+  [...files].forEach(f=>{
+    const r=new FileReader();
+    r.onload=e=>{const d=document.createElement('div');d.className='pvt';d.innerHTML=`<img src="${e.target.result}"/><button class="pvr" onclick="this.parentElement.remove()">✕</button>`;pvg.appendChild(d)};
+    r.readAsDataURL(f);
+  });
+}
+function handlePub(){
+  const n=document.getElementById('pn').value.trim(),c=document.getElementById('pc').value;
+  if(!n){alert('Please enter a pack name.');return}
+  if(!c){alert('Please select a category.');return}
+  document.getElementById('pm').style.display='block';
+  const b=document.getElementById('pub');b.disabled=true;b.textContent='Submitted ✓';
+}
+</script>
+</body>
+</html>
